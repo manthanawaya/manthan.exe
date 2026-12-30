@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" fill="#101116"/>
+  <rect x="8" y="10" width="48" height="36" fill="#191B22" stroke="#B7D9C5" stroke-width="2"/>
+  <text x="32" y="33" text-anchor="middle" font-family="monospace" font-size="10" fill="#B7D9C5">EXE</text>
+  <rect x="22" y="48" width="20" height="4" fill="#7A91A8"/>
+</svg>

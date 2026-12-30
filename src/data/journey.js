@@ -1,0 +1,51 @@
+export const memories = [
+  {
+    id: 'origin',
+    year: 'ORIGIN',
+    title: 'Barwani, Madhya Pradesh',
+    body: 'A small city, a lot of screens, and a habit of taking things apart to see how they work.',
+    kind: 'place',
+  },
+  {
+    id: 'vit',
+    year: 'UNIVERSITY',
+    title: 'VIT Bhopal — B.Tech CSE (AI & ML)',
+    body: 'Computer science as a long hallway: lectures, labs, late-night builds, and the slow discovery of what I actually like making.',
+    kind: 'education',
+  },
+  {
+    id: 'loopers',
+    year: 'COLLABORATION',
+    title: 'Team LOOPERS — Teacher Copilot',
+    body: 'An AI-assisted feedback platform for educators. Built together, not alone — assignment feedback, dashboards, and the mess of real answers.',
+    kind: 'team',
+  },
+  {
+    id: 'petipack',
+    year: 'MILESTONE',
+    title: 'PetiPack goes live',
+    body: 'A warehouse-and-billing experiment that became a usable demo: barcodes, bins, invoices, and a browser that pretends to be a shop floor.',
+    kind: 'project',
+  },
+  {
+    id: 'vision',
+    year: 'MILESTONE',
+    title: 'Hands in the camera',
+    body: 'VisionGesture AI — ASL alphabet recognition in the browser. Tracking, quizzes, a trainer, and the strangeness of teaching a machine a language of motion.',
+    kind: 'project',
+  },
+  {
+    id: 'flux',
+    year: 'MILESTONE',
+    title: 'FLUX learns the player',
+    body: 'A survival arcade that watches hesitation and latency, then turns the difficulty like a dial. Games as systems, not just scores.',
+    kind: 'project',
+  },
+  {
+    id: 'learning',
+    year: 'NOW',
+    title: 'Still compiling',
+    body: 'Learning, building, and improving — one project at a time. No internships filed in this vault. No invented awards. Just the work so far.',
+    kind: 'now',
+  },
+]
