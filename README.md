@@ -1,6 +1,8 @@
 # MANTHAN.EXE - The Lost Internet
 
-A cinematic, interactive developer portfolio of Manthan Awaya
+A cinematic, interactive developer portfolio of Manthan Awaya.
+
+Live site: https://manthanexe.vercel.app/
 
 ## Stack
 
