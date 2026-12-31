@@ -47,7 +47,7 @@ function ArchiveApp() {
   }, [setLowPower])
 
   useEffect(() => {
-    document.body.classList.toggle('mobile-mode', mobile)
+    document.body.classList.toggle('mobile-mode', false)
   }, [mobile])
 
   useEffect(() => {
@@ -69,17 +69,17 @@ function ArchiveApp() {
   useEffect(() => {
     if (!booted || mobile) return undefined
     const onWheel = (e) => {
-      if (activeProject) return
+      if (activeProject || pcFocused) return
       const insideScrollable =
         e.target instanceof Element &&
-        e.target.closest('.core-editorial, .vault-editorial, .folio-content, .monograph-sheet')
+        e.target.closest('.core-editorial, .vault-editorial, .folio-content, .monograph-sheet, .manos-viewer')
       if (insideScrollable) return
       if (Math.abs(e.deltaY) < 28) return
       stepScene(e.deltaY > 0 ? 1 : -1)
     }
     window.addEventListener('wheel', onWheel, { passive: true })
     return () => window.removeEventListener('wheel', onWheel)
-  }, [booted, mobile, activeProject, stepScene])
+  }, [booted, mobile, activeProject, pcFocused, stepScene])
 
   useEffect(() => {
     if (!booted) return
@@ -106,11 +106,11 @@ function ArchiveApp() {
     )
   }, [booted, scene, reduced])
 
-  const skip3d = mobile || reduced
+  const skip3d = reduced
 
   return (
-    <div className="app-shell">
-      <div className="paper-grain" aria-hidden="true" />
+    <div className={`app-shell ${mobile ? 'is-mobile' : ''}`}>
+      {!mobile && <div className="paper-grain" aria-hidden="true" />}
       <div
         key={transitionTick}
         className={`exh-transition ${transitionTick > 0 && !reduced ? 'active' : ''}`}
@@ -136,6 +136,7 @@ function ArchiveApp() {
                 <Suspense fallback={<div className="world-canvas-wrap" />}>
                   <WorldCanvas
                     lowPower={lowPower}
+                    mobile={mobile}
                     activeSkillId={activeSkillId}
                     onSelectSkill={setActiveSkillId}
                     activeMemoryId={activeMemoryId}
@@ -145,14 +146,7 @@ function ArchiveApp() {
               </ErrorBoundary>
 
               <div className="edge-scrim-top" aria-hidden="true" />
-              {scene === 'projects' ? (
-                <>
-                  <div className="edge-scrim-left-soft" aria-hidden="true" />
-                  <div className="edge-scrim-bottom" aria-hidden="true" />
-                </>
-              ) : (
-                <div className="edge-scrim-left" aria-hidden="true" />
-              )}
+              <div className="edge-scrim-bottom" aria-hidden="true" />
 
               <div ref={overlayRef} className="room-overlay">
                 {scene === 'hall' && <HallOverlay />}

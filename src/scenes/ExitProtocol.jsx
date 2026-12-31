@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { profile } from '../data/profile'
 import { useArchive } from '../context/ArchiveContext'
+import { KineticText } from '../components/KineticText'
 
 export function ExitProtocol() {
   const { goTo } = useArchive()
   const [copied, setCopied] = useState(false)
+  const [cliOpen, setCliOpen] = useState(false)
   const [cmd, setCmd] = useState('')
   const [output, setOutput] = useState('Commands: mail · github · linkedin · instagram · hall')
 
@@ -39,62 +41,70 @@ export function ExitProtocol() {
   }
 
   return (
-    <div className="exit-poster interactive">
-      <div>
-        <p className="scene-eyebrow" style={{ color: '#F05A3C' }}>
-          07 // Exit Protocol
-        </p>
-        <h2 className="exit-mega">
-          End of
-          <br />
-          <span style={{ color: 'var(--ultramarine)' }}>Archive</span>
-        </h2>
-        <p style={{ fontSize: '0.94rem', color: 'var(--ink-soft)', lineHeight: 1.55, margin: '14px 0 0', maxWidth: 380 }}>
-          Thanks for walking through the rooms. Reach out directly through any link below — or type
-          a command.
-        </p>
-      </div>
+    <div className="placard-bar interactive" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 12 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16 }}>
+        <div className="placard-title-group">
+          <span className="placard-num" style={{ color: '#F05A3C' }}>07</span>
+          <div>
+            <h2 className="placard-heading">
+              <KineticText text="End of Archive" />
+            </h2>
+            <p className="placard-sub">Click the giant portal ring above, or connect directly.</p>
+          </div>
+        </div>
 
-      <div className="exit-links-col">
-        <a href={profile.github} target="_blank" rel="noreferrer" className="type-link ultramarine">
-          GitHub ↗
-        </a>
-        <a href={profile.linkedin} target="_blank" rel="noreferrer" className="type-link">
-          LinkedIn ↗
-        </a>
-        <a href={profile.instagram} target="_blank" rel="noreferrer" className="type-link vermilion">
-          Instagram {profile.instagramHandle} ↗
-        </a>
-        <a href={`mailto:${profile.email}`} className="type-link">
-          {profile.email}
-        </a>
-        <div style={{ display: 'flex', gap: 20, marginTop: 4 }}>
+        <div className="placard-actions">
+          <a href={profile.github} target="_blank" rel="noreferrer" className="type-link ultramarine">
+            GitHub ↗
+          </a>
+          <a href={profile.linkedin} target="_blank" rel="noreferrer" className="type-link">
+            LinkedIn ↗
+          </a>
+          <a href={profile.instagram} target="_blank" rel="noreferrer" className="type-link vermilion">
+            Instagram {profile.instagramHandle} ↗
+          </a>
+          <a href={`mailto:${profile.email}`} className="type-link">
+            Email
+          </a>
           <button type="button" className="type-link" onClick={copy}>
             {copied ? 'Copied ✓' : 'Copy Email'}
           </button>
-          <button type="button" className="type-link" onClick={() => goTo('hall')}>
-            ↑ Return to Hall
+          <button type="button" className="type-link" onClick={() => setCliOpen((v) => !v)}>
+            {cliOpen ? 'Hide CLI ×' : 'Terminal +'}
           </button>
         </div>
       </div>
 
-      <form onSubmit={run}>
-        <div className="exit-cli-row">
-          <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--vermilion)' }}>
-            $
-          </span>
-          <input
-            value={cmd}
-            onChange={(e) => setCmd(e.target.value)}
-            placeholder="mail, github, linkedin, instagram..."
-            aria-label="Exhibition exit command"
-          />
-          <button type="submit" className="type-link">
-            Run →
-          </button>
-        </div>
-        <p className="exit-cli-output">{output}</p>
-      </form>
+      {cliOpen ? (
+        <form onSubmit={run} style={{ borderTop: '1px solid var(--hairline)', paddingTop: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, maxWidth: 520 }}>
+            <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--vermilion)' }}>
+              $
+            </span>
+            <input
+              value={cmd}
+              onChange={(e) => setCmd(e.target.value)}
+              placeholder="mail, github, linkedin, instagram, hall..."
+              aria-label="Exhibition exit command"
+              style={{
+                flex: 1,
+                background: 'transparent',
+                border: 0,
+                borderBottom: '1.5px solid var(--ink)',
+                padding: '4px 0',
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.78rem',
+                color: 'var(--ink)',
+                outline: 'none',
+              }}
+            />
+            <button type="submit" className="type-link">
+              Run →
+            </button>
+          </div>
+          <p className="exit-cli-output">{output}</p>
+        </form>
+      ) : null}
     </div>
   )
 }

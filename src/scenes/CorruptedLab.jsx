@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { featuredProjects, secondaryProjects } from '../data/projects'
 import { ProjectVisual } from '../components/ProjectVisual'
 import { FluxFragment } from '../components/FluxFragment'
+import { KineticText } from '../components/KineticText'
 import { useArchive } from '../context/ArchiveContext'
 import { useSound } from '../hooks/useSound'
 
@@ -14,46 +15,46 @@ export function CorruptedLab() {
 
   return (
     <>
-      <div className="lab-header interactive">
-        <p className="scene-eyebrow">04 // Corrupted Lab</p>
-        <h2 className="scene-mega">Artifacts</h2>
-        <p style={{ fontSize: '0.92rem', color: 'var(--ink-soft)', margin: '10px 0 0', lineHeight: 1.5 }}>
-          Six digital experiments presented as gallery installations. Click any object in space or
-          choose from the index below.
-        </p>
-      </div>
+      <div className="placard-bar interactive">
+        <div className="placard-title-group">
+          <span className="placard-num">04</span>
+          <div>
+            <h2 className="placard-heading">
+              <KineticText text="Corrupted Lab" />
+            </h2>
+            <p className="placard-sub">Click any installation in 3D or select below.</p>
+          </div>
+        </div>
 
-      <div className="lab-index-strip interactive">
-        {featuredProjects.map((p, i) => (
+        <div className="placard-actions">
+          {featuredProjects.map((p, i) => (
+            <button
+              key={p.id}
+              type="button"
+              className={`placard-link ${activeProject === p.id ? 'active' : ''}`}
+              onClick={() => {
+                play('click')
+                setShowOther(false)
+                setActiveProject(p.id)
+              }}
+            >
+              <span className="num">{String(i + 1).padStart(2, '0')}</span> {p.name}
+            </button>
+          ))}
           <button
-            key={p.id}
             type="button"
-            className={`lab-index-btn ${activeProject === p.id ? 'active' : ''}`}
+            className={`placard-link ${showOther ? 'active' : ''}`}
             onClick={() => {
               play('click')
-              setShowOther(false)
-              setActiveProject(p.id)
+              setActiveProject(null)
+              setShowOther(true)
             }}
           >
-            <span className="num">{String(i + 1).padStart(2, '0')}</span>
-            <span>{p.name}</span>
+            <span className="num">+</span> Other
           </button>
-        ))}
-        <button
-          type="button"
-          className={`lab-index-btn ${showOther ? 'active' : ''}`}
-          onClick={() => {
-            play('click')
-            setActiveProject(null)
-            setShowOther(true)
-          }}
-        >
-          <span className="num">+</span>
-          <span>Other Builds</span>
-        </button>
+        </div>
       </div>
 
-      {/* Monograph drawer — full-height Gallery White sheet */}
       {showOther && !current ? (
         <div className="monograph-backdrop interactive" onClick={() => setShowOther(false)}>
           <div className="monograph-sheet" onClick={(e) => e.stopPropagation()}>
@@ -65,7 +66,7 @@ export function CorruptedLab() {
                 Close ×
               </button>
             </div>
-            <h2 className="display" style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', margin: '14px 0 24px' }}>
+            <h2 className="display" style={{ fontSize: 'clamp(1.8rem, 3.6vw, 2.8rem)', margin: '14px 0 24px' }}>
               Other Builds
             </h2>
             <ul className="folio-list">
@@ -105,7 +106,7 @@ export function CorruptedLab() {
               </button>
             </div>
 
-            <h2 className="display" style={{ fontSize: 'clamp(2rem, 4.5vw, 3.3rem)', margin: '14px 0 6px' }}>
+            <h2 className="display" style={{ fontSize: 'clamp(1.9rem, 4vw, 3rem)', margin: '14px 0 6px' }}>
               {current.name}
             </h2>
             <p className="mono" style={{ fontSize: '0.72rem', color: 'var(--vermilion)', margin: 0 }}>

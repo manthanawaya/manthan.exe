@@ -38,15 +38,16 @@ function InstallationPlinth({ position, projectId, label, accent, plinthColor = 
   )
 }
 
-function PetiPackSculpture() {
+function PetiPackSculpture({ isActive }) {
   const screen = useMemo(() => createAnimatedScreenTexture('petipack', '#3155E7'), [])
   const scanRef = useRef()
   const timer = useRef(0)
   useEffect(() => () => screen.dispose(), [screen])
 
   useFrame(({ clock }, dt) => {
+    if (!isActive) return
     timer.current += dt
-    if (timer.current > 0.1) {
+    if (timer.current > 0.16) {
       screen.draw(timer.current)
       timer.current = 0
     }
@@ -137,14 +138,15 @@ function VisionGestureSculpture() {
   )
 }
 
-function FluxArcadeSculpture() {
+function FluxArcadeSculpture({ isActive }) {
   const screen = useMemo(() => createAnimatedScreenTexture('flux', '#F05A3C'), [])
   const timer = useRef(0)
   useEffect(() => () => screen.dispose(), [screen])
 
   useFrame((_, dt) => {
+    if (!isActive) return
     timer.current += dt
-    if (timer.current > 0.06) {
+    if (timer.current > 0.12) {
       screen.draw(timer.current)
       timer.current = 0
     }
@@ -250,14 +252,15 @@ function StreamPulseSculpture() {
   )
 }
 
-function AsciiVerseSculpture() {
+function AsciiVerseSculpture({ isActive }) {
   const screen = useMemo(() => createAnimatedScreenTexture('ascii', '#202126'), [])
   const timer = useRef(0)
   useEffect(() => () => screen.dispose(), [screen])
 
   useFrame((_, dt) => {
+    if (!isActive) return
     timer.current += dt
-    if (timer.current > 0.1) {
+    if (timer.current > 0.18) {
       screen.draw(timer.current)
       timer.current = 0
     }
@@ -283,7 +286,7 @@ function AsciiVerseSculpture() {
 
 import { getGalleryPosterTexture, getPlasterTexture, getTerrazzoTexture, getWallMuralTexture } from './surfaceTextures'
 
-export function ProjectArtifactsRoom() {
+export function ProjectArtifactsRoom({ isActive = true }) {
   const floorTex = useMemo(() => getTerrazzoTexture('#ebe7dd', 'rgba(32,33,38,0.09)', 6), [])
   const plasterTex = useMemo(() => getPlasterTexture('#f2efe7'), [])
   const labMural = useMemo(
@@ -355,7 +358,7 @@ export function ProjectArtifactsRoom() {
 
       {/* 6 Physical Sculptural Project Installations */}
       <InstallationPlinth position={[-7.6, 0, 2.2]} projectId="petipack" label="01 · PetiPack" accent="#F05A3C">
-        <PetiPackSculpture />
+        <PetiPackSculpture isActive={isActive} />
       </InstallationPlinth>
 
       <InstallationPlinth position={[-3.2, 0, -3.2]} projectId="visiongesture" label="02 · VisionGesture AI" accent="#3155E7">
@@ -363,7 +366,7 @@ export function ProjectArtifactsRoom() {
       </InstallationPlinth>
 
       <InstallationPlinth position={[1.0, 0, 1.8]} projectId="flux" label="03 · FLUX" accent="#F05A3C">
-        <FluxArcadeSculpture />
+        <FluxArcadeSculpture isActive={isActive} />
       </InstallationPlinth>
 
       <InstallationPlinth position={[5.0, 0, -3.2]} projectId="teacher-copilot" label="04 · Teacher Copilot" accent="#D4E548">
@@ -375,7 +378,7 @@ export function ProjectArtifactsRoom() {
       </InstallationPlinth>
 
       <InstallationPlinth position={[-6.8, 0, -6.2]} projectId="asciiverse" label="06 · ASCIIVerse" accent="#202126">
-        <AsciiVerseSculpture />
+        <AsciiVerseSculpture isActive={isActive} />
       </InstallationPlinth>
     </group>
   )

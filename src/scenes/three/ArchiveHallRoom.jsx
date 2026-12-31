@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Float, Html } from '@react-three/drei'
 import * as THREE from 'three'
@@ -30,7 +30,7 @@ function FramedPoster({ position, rotation = [0, 0, 0], variant = 0 }) {
   )
 }
 
-function DetailedCRT({ position, rotation = [0, 0, 0], accent = '#3155E7', scale = 1, withKeyboard = false }) {
+function DetailedCRT({ position, rotation = [0, 0, 0], accent = '#3155E7', scale = 1, withKeyboard = false, isActive = true }) {
   const screen = useMemo(() => createAnimatedScreenTexture('crt', accent), [accent])
   const vent = useMemo(() => getVentTexture(), [])
   const kbTex = useMemo(() => getKeyboardTexture(), [])
@@ -39,8 +39,9 @@ function DetailedCRT({ position, rotation = [0, 0, 0], accent = '#3155E7', scale
   useEffect(() => () => screen.dispose(), [screen])
 
   useFrame((_, dt) => {
+    if (!isActive) return
     timer.current += dt
-    if (timer.current > 0.11) {
+    if (timer.current > 0.16) {
       screen.draw(timer.current)
       timer.current = 0
     }
@@ -166,22 +167,25 @@ function PaintedDoorway({ position, rotation = [0, 0, 0], targetScene, label, co
   )
 }
 
-function CenterInstallation() {
+function CenterInstallation({ isActive = true }) {
   const { setHoveredObject, soundOn } = useArchive()
   const play = useSound(soundOn)
   const ringA = useRef()
   const cubeRef = useRef()
   const sphereRef = useRef()
-  const [spinBoost, setSpinBoost] = useState(0)
+  const spinBoostRef = useRef(0)
 
   useFrame((_, dt) => {
-    const speed = 1 + spinBoost
+    if (!isActive) return
+    const speed = 1 + spinBoostRef.current
     if (ringA.current) ringA.current.rotation.y += dt * 0.22 * speed
     if (cubeRef.current) {
       cubeRef.current.rotation.x += dt * 0.16 * speed
       cubeRef.current.rotation.y += dt * 0.24 * speed
     }
-    if (spinBoost > 0.01) setSpinBoost((s) => Math.max(0, s - dt * 2.4))
+    if (spinBoostRef.current > 0.01) {
+      spinBoostRef.current = Math.max(0, spinBoostRef.current - dt * 2.4)
+    }
   })
 
   return (
@@ -190,7 +194,7 @@ function CenterInstallation() {
       onClick={(e) => {
         e.stopPropagation()
         play('powerup')
-        setSpinBoost(6)
+        spinBoostRef.current = 6
       }}
       onPointerOver={(e) => {
         e.stopPropagation()
@@ -233,7 +237,7 @@ function CenterInstallation() {
   )
 }
 
-export function ArchiveHallRoom() {
+export function ArchiveHallRoom({ isActive = true }) {
   const floorTex = useMemo(() => getTerrazzoTexture('#e9e4d9', 'rgba(32,33,38,0.09)', 7), [])
   const plasterTex = useMemo(() => getPlasterTexture('#f2efe7'), [])
   const hallMural = useMemo(
@@ -334,8 +338,8 @@ export function ArchiveHallRoom() {
           <boxGeometry args={[3.1, 1.1, 1.7]} />
           <meshStandardMaterial color="#e0dad0" roughness={0.65} />
         </mesh>
-        <DetailedCRT position={[-0.3, 1.98, -0.1]} accent="#3155E7" scale={0.95} withKeyboard />
-        <DetailedCRT position={[0.92, 1.85, -0.25]} rotation={[0, -0.35, 0]} accent="#F05A3C" scale={0.78} />
+        <DetailedCRT position={[-0.3, 1.98, -0.1]} accent="#3155E7" scale={0.95} withKeyboard isActive={isActive} />
+        <DetailedCRT position={[0.92, 1.85, -0.25]} rotation={[0, -0.35, 0]} accent="#F05A3C" scale={0.78} isActive={isActive} />
       </group>
 
       {/* Gallery visitor bench */}
@@ -357,7 +361,7 @@ export function ArchiveHallRoom() {
       <ArchivalCabinet position={[-10.4, 0, -11.5]} rotation={[0, Math.PI / 2, 0]} />
 
       {/* Central surreal pop-art sculpture */}
-      <CenterInstallation />
+      <CenterInstallation isActive={isActive} />
 
       {/* Five distinct painted architectural doorways */}
       <PaintedDoorway

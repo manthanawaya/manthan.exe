@@ -244,12 +244,13 @@ body.mobile-mode .app-shell {
 
 .boot-massive-title {
   font-family: var(--font-display);
-  font-size: clamp(2.7rem, 13vw, 11rem);
-  line-height: 0.84;
+  font-size: clamp(2.4rem, 7.4vw, 6.8rem);
+  line-height: 0.88;
   letter-spacing: -0.04em;
   margin: 0;
   color: var(--ink);
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .boot-massive-title span.accent-word {
@@ -1376,6 +1377,59 @@ body.has-custom-cursor * {
     font-size: 0.72rem;
   }
   .exh-footer-bar {
+    display: flex;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    left: 16px;
+    right: 16px;
+  }
+  .exh-footer-bar > span {
+    display: none;
+  }
+  .exh-step-links {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .room-overlay {
+    inset: calc(88px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom));
+    justify-content: flex-end;
+    padding-bottom: 6px;
+  }
+  .edge-scrim-left {
+    background: linear-gradient(
+      0deg,
+      rgba(242, 239, 231, 0.94) 0%,
+      rgba(242, 239, 231, 0.82) 32%,
+      rgba(242, 239, 231, 0.16) 52%,
+      transparent 66%
+    );
+  }
+  .hall-editorial,
+  .about-editorial,
+  .core-editorial,
+  .vault-editorial,
+  .exit-poster,
+  .lab-header {
+    max-width: 100%;
+    max-height: 44vh;
+    overflow-y: auto;
+    margin-top: 0;
+  }
+  .hall-index {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    margin-top: 12px;
+  }
+  .lab-index-strip {
+    margin-top: 10px;
+    gap: 8px 14px;
+  }
+  .exit-links-col {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+  }
+  .paper-grain {
     display: none;
   }
   .about-editorial {
@@ -1412,7 +1466,7 @@ body.has-custom-cursor * {
     font-size: 0.62rem;
   }
   .boot-massive-title {
-    font-size: clamp(2.6rem, 16vw, 5rem);
+    font-size: clamp(2.1rem, 11.2vw, 4.2rem);
   }
   .boot-manifesto {
     font-size: 0.95rem;
@@ -1444,8 +1498,128 @@ body.has-custom-cursor * {
 
 @media (prefers-reduced-motion: reduce) {
   .exh-transition.active,
-  .boot-shape {
+  .boot-shape,
+  .kinetic-char {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* Kinetic Interactive Typography — words NEVER break mid-word */
+.kinetic-text {
+  display: inline;
+  cursor: pointer;
+}
+
+.kinetic-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.kinetic-char {
+  display: inline-block;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.16s ease;
+  will-change: transform;
+}
+
+.kinetic-char:hover,
+.kinetic-char.pop {
+  transform: translate3d(0, -0.14em, 0) rotate(-3deg) scale(1.08);
+}
+
+/* Sleek unboxed Museum Placard Bar along the bottom edge (frees 92%+ of the 3D scene!) */
+.placard-bar {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 28px;
+  padding-top: 14px;
+  border-top: 1.5px solid var(--ink);
+}
+
+.placard-title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  max-width: 560px;
+}
+
+.placard-num {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ultramarine);
+  flex-shrink: 0;
+}
+
+.placard-heading {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.8vw, 2.25rem);
+  line-height: 0.96;
+  letter-spacing: -0.025em;
+  margin: 0;
+  color: var(--ink);
+  text-transform: uppercase;
+}
+
+.placard-sub {
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  margin: 5px 0 0;
+  max-width: 500px;
+}
+
+.placard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+}
+
+.placard-link {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  white-space: nowrap;
+  border-bottom: 1.5px solid transparent;
+  transition: color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.placard-link:hover,
+.placard-link.active {
+  color: var(--ultramarine);
+  border-bottom-color: var(--ultramarine);
+  transform: translateY(-2px);
+}
+
+.placard-link .num {
+  color: var(--vermilion);
+  font-size: 0.62rem;
+}
+
+@media (max-width: 860px) {
+  .placard-bar {
+    gap: 10px 14px;
+    padding-top: 10px;
+  }
+  .placard-sub {
+    font-size: 0.78rem;
+  }
+  .placard-actions {
+    gap: 8px 14px;
   }
 }

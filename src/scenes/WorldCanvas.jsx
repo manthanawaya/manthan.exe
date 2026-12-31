@@ -9,7 +9,7 @@ import { PersonalArchiveRoom } from './three/PersonalArchiveRoom'
 import { ProjectArtifactsRoom } from './three/ProjectArtifactsRoom'
 import { ExitProtocolRoom, MemoryVaultRoom, SystemCoreRoom } from './three/OtherRooms'
 
-function CameraAndAtmosphere({ reduced }) {
+function CameraAndAtmosphere({ reduced, mobile }) {
   const { scene: activeSceneId, pcFocused } = useArchive()
   const { camera, scene: threeScene } = useThree()
   const lookCurrent = useRef(new THREE.Vector3(-1.4, 2.5, -8.5))
@@ -20,22 +20,37 @@ function CameraAndAtmosphere({ reduced }) {
 
   useFrame((state, dt) => {
     const cfg = sceneMap[activeSceneId] || sceneMap.hall
+    const clampedDt = Math.min(dt, 0.05)
+
     if (activeSceneId === 'about' && pcFocused) {
-      // Smooth zoomed close-up straight onto the MAN.OS CRT screen
-      targetPos.current.set(-32.25, 2.6, 3.05)
+      targetPos.current.set(-32.25, 2.6, mobile ? 3.85 : 3.05)
       targetLook.current.set(-31.65, 2.58, -2.05)
+    } else if (mobile) {
+      // Center framing cleanly on portrait phone screens
+      const mobileOffsets = {
+        hall: { pos: [0.6, 3.1, 21.5], look: [1.0, 2.6, -6] },
+        about: { pos: [-31.8, 2.9, 6.2], look: [-31.8, 2.2, -1.8] },
+        projects: { pos: [34.2, 5.4, 20.5], look: [34.2, 1.8, -2.0] },
+        skills: { pos: [1.4, 4.4, -33], look: [1.4, 3.6, -52] },
+        journey: { pos: [-31.2, 3.5, -35], look: [-31.2, 2.2, -52] },
+        contact: { pos: [34.5, 3.8, -29], look: [34.5, 4.6, -59] },
+      }
+      const m = mobileOffsets[activeSceneId] || mobileOffsets.hall
+      targetPos.current.set(...m.pos)
+      targetLook.current.set(...m.look)
     } else {
       targetPos.current.set(...cfg.camPos)
       targetLook.current.set(...cfg.lookAt)
     }
+
     targetBg.current.set(cfg.bg)
     targetFog.current.set(cfg.fog)
 
-    const k = reduced ? 1 : 1 - Math.pow(0.015, dt)
-    if (!reduced && !(activeSceneId === 'about' && pcFocused)) {
-      const sway = activeSceneId === 'about' ? 0.28 : 0.68
+    const k = reduced ? 1 : 1 - Math.pow(0.012, clampedDt)
+    if (!reduced && !mobile && !(activeSceneId === 'about' && pcFocused)) {
+      const sway = activeSceneId === 'about' ? 0.24 : 0.6
       targetPos.current.x += state.pointer.x * sway
-      targetPos.current.y += state.pointer.y * (sway * 0.45)
+      targetPos.current.y += state.pointer.y * (sway * 0.4)
     }
 
     camera.position.lerp(targetPos.current, k)
@@ -55,42 +70,56 @@ function CameraAndAtmosphere({ reduced }) {
   return null
 }
 
-export function WorldCanvas({ lowPower, activeSkillId, onSelectSkill, activeMemoryId, onSelectMemory }) {
+export function WorldCanvas({
+  lowPower,
+  mobile = false,
+  activeSkillId,
+  onSelectSkill,
+  activeMemoryId,
+  onSelectMemory,
+}) {
+  const { scene } = useArchive()
   const reduced = usePrefersReducedMotion()
+  const useShadows = !lowPower && !mobile
 
   return (
     <div className="world-canvas-wrap">
       <Canvas
-        shadows={!lowPower}
-        camera={{ position: [-3.6, 3.0, 19.5], fov: 46, near: 0.1, far: 140 }}
-        dpr={lowPower ? [1, 1] : [1, 1.5]}
-        gl={{ antialias: !lowPower, alpha: false, powerPreference: 'high-performance' }}
+        shadows={useShadows}
+        camera={{ position: mobile ? [0.6, 3.1, 21.5] : [-3.6, 3.0, 19.5], fov: mobile ? 56 : 46, near: 0.1, far: 130 }}
+        dpr={mobile || lowPower ? [1, 1] : [1, 1.35]}
+        gl={{
+          antialias: !lowPower && !mobile,
+          alpha: false,
+          powerPreference: 'high-performance',
+          stencil: false,
+        }}
       >
         <color attach="background" args={['#F2EFE7']} />
         <fog attach="fog" args={['#F2EFE7', 24, 72]} />
 
-        <hemisphereLight args={['#ffffff', '#ded7c8', 1.2]} />
+        <hemisphereLight args={['#ffffff', '#ded7c8', 1.25]} />
         <directionalLight
           position={[18, 28, 22]}
-          intensity={1.4}
+          intensity={1.35}
           color="#fffaf0"
-          castShadow={!lowPower}
-          shadow-mapSize={[1024, 1024]}
-          shadow-camera-left={-58}
-          shadow-camera-right={58}
-          shadow-camera-top={58}
-          shadow-camera-bottom={-76}
+          castShadow={useShadows}
+          shadow-mapSize={[512, 512]}
+          shadow-camera-left={-48}
+          shadow-camera-right={48}
+          shadow-camera-top={48}
+          shadow-camera-bottom={-68}
         />
-        <directionalLight position={[-16, 12, -18]} intensity={0.44} color="#dce4ff" />
+        <directionalLight position={[-16, 12, -18]} intensity={0.42} color="#dce4ff" />
 
-        <ArchiveHallRoom />
+        <ArchiveHallRoom isActive={scene === 'hall'} />
         <PersonalArchiveRoom />
-        <ProjectArtifactsRoom />
+        <ProjectArtifactsRoom isActive={scene === 'projects'} />
         <SystemCoreRoom activeSkillId={activeSkillId} onSelectSkill={onSelectSkill} />
         <MemoryVaultRoom activeMemoryId={activeMemoryId} onSelectMemory={onSelectMemory} />
         <ExitProtocolRoom />
 
-        <CameraAndAtmosphere reduced={reduced} />
+        <CameraAndAtmosphere reduced={reduced} mobile={mobile} />
       </Canvas>
     </div>
   )

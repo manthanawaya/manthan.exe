@@ -3,6 +3,7 @@ import { profile } from '../data/profile'
 import { useArchive } from '../context/ArchiveContext'
 import { usePrefersReducedMotion } from '../hooks/useMedia'
 import { useSound } from '../hooks/useSound'
+import { KineticText } from './KineticText'
 
 export function BootScreen() {
   const { setBooted, soundOn, setSoundOn } = useArchive()
@@ -103,9 +104,9 @@ export function BootScreen() {
           Digital Art Exhibition &amp; Archive — 7 Rooms
         </p>
         <h1 className="boot-massive-title">
-          MANTHAN
+          <KineticText text="MANTHAN" />
           <br />
-          <span className="accent-word">.EXE</span>
+          <KineticText text=".EXE" className="accent-word" accentLast={{ from: 0, color: '#3155E7' }} />
         </h1>
         <p className="boot-manifesto">{profile.tagline}</p>
       </div>
