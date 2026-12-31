@@ -39,6 +39,30 @@ function ArchiveApp() {
   const overlayRef = useRef(null)
   const [activeSkillId, setActiveSkillId] = useState(allSkills[0]?.id || null)
   const [activeMemoryId, setActiveMemoryId] = useState(memories[0]?.id || null)
+  const [gyroEnabled, setGyroEnabled] = useState(false)
+  const touchStartY = useRef(null)
+  const touchStartX = useRef(null)
+
+  const toggleGyro = async () => {
+    if (gyroEnabled) {
+      setGyroEnabled(false)
+      return
+    }
+    try {
+      // iOS 13+ requires explicit permission prompt inside a user tap handler
+      if (
+        typeof DeviceOrientationEvent !== 'undefined' &&
+        typeof DeviceOrientationEvent.requestPermission === 'function'
+      ) {
+        const res = await DeviceOrientationEvent.requestPermission()
+        if (res === 'granted') setGyroEnabled(true)
+      } else {
+        setGyroEnabled(true)
+      }
+    } catch {
+      setGyroEnabled(false)
+    }
+  }
 
   useEffect(() => {
     const cores = navigator.hardwareConcurrency || 4
@@ -97,6 +121,46 @@ function ArchiveApp() {
         : `${titles[scene] || 'Portfolio'} — Manthan Awaya | MANTHAN.EXE`
   }, [booted, scene])
 
+  // Touch swipe up/down smoothly navigates sections on phones & tablets
+  useEffect(() => {
+    if (!booted || !mobile) return undefined
+    const onTouchStart = (e) => {
+      if (activeProject || pcFocused) return
+      const insideScrollable =
+        e.target instanceof Element &&
+        e.target.closest('.monograph-sheet, .manos-viewer, .placard-actions, .exh-nav, input')
+      if (insideScrollable) return
+      const t = e.touches?.[0]
+      if (!t) return
+      touchStartY.current = t.clientY
+      touchStartX.current = t.clientX
+    }
+
+    const onTouchEnd = (e) => {
+      if (touchStartY.current == null || activeProject || pcFocused) return
+      const t = e.changedTouches?.[0]
+      if (!t) {
+        touchStartY.current = null
+        return
+      }
+      const dy = touchStartY.current - t.clientY
+      const dx = Math.abs(touchStartX.current - t.clientX)
+      touchStartY.current = null
+      touchStartX.current = null
+      // Only trigger room change on deliberate vertical swipe (keeps horizontal finger-pan free!)
+      if (Math.abs(dy) > 64 && Math.abs(dy) > dx * 1.35) {
+        stepScene(dy > 0 ? 1 : -1)
+      }
+    }
+
+    window.addEventListener('touchstart', onTouchStart, { passive: true })
+    window.addEventListener('touchend', onTouchEnd, { passive: true })
+    return () => {
+      window.removeEventListener('touchstart', onTouchStart)
+      window.removeEventListener('touchend', onTouchEnd)
+    }
+  }, [booted, mobile, activeProject, pcFocused, stepScene])
+
   useEffect(() => {
     if (!booted || reduced || !overlayRef.current) return
     gsap.fromTo(
@@ -122,7 +186,7 @@ function ArchiveApp() {
         <BootScreen />
       ) : (
         <>
-          <Navigation />
+          <Navigation mobile={mobile} gyroEnabled={gyroEnabled} onToggleGyro={toggleGyro} />
           {skip3d ? (
             <MobileArchive
               activeSkillId={activeSkillId}
@@ -137,6 +201,7 @@ function ArchiveApp() {
                   <WorldCanvas
                     lowPower={lowPower}
                     mobile={mobile}
+                    gyroEnabled={gyroEnabled}
                     activeSkillId={activeSkillId}
                     onSelectSkill={setActiveSkillId}
                     activeMemoryId={activeMemoryId}

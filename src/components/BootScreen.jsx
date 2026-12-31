@@ -46,12 +46,22 @@ export function BootScreen() {
     }
   }
 
+  const onTouchMove = (e) => {
+    if (reduced) return
+    const t = e.touches?.[0]
+    if (!t) return
+    const x = (t.clientX / window.innerWidth - 0.5) * 2
+    const y = (t.clientY / window.innerHeight - 0.5) * 2
+    setPointer({ x, y })
+  }
+
   return (
     <div
       className={`boot-canvas ${leaving ? 'leaving' : ''}`}
       role="dialog"
       aria-label="MANTHAN.EXE Exhibition Introduction"
       onPointerMove={onMove}
+      onTouchMove={onTouchMove}
       onWheel={onWheel}
     >
       {/* Full-viewport sculptural pop-art forms responding to cursor depth */}

@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { sceneMap } from '../data/scenes'
@@ -9,24 +9,92 @@ import { PersonalArchiveRoom } from './three/PersonalArchiveRoom'
 import { ProjectArtifactsRoom } from './three/ProjectArtifactsRoom'
 import { ExitProtocolRoom, MemoryVaultRoom, SystemCoreRoom } from './three/OtherRooms'
 
-function CameraAndAtmosphere({ reduced, mobile }) {
+function CameraAndAtmosphere({ reduced, mobile, gyroEnabled }) {
   const { scene: activeSceneId, pcFocused } = useArchive()
-  const { camera, scene: threeScene } = useThree()
-  const lookCurrent = useRef(new THREE.Vector3(-1.4, 2.5, -8.5))
+  const { camera, scene: threeScene, gl } = useThree()
+  const lookCurrent = useRef(new THREE.Vector3(0.6, 2.7, -8.5))
   const targetPos = useRef(new THREE.Vector3())
   const targetLook = useRef(new THREE.Vector3())
   const targetBg = useRef(new THREE.Color('#F2EFE7'))
   const targetFog = useRef(new THREE.Color('#F2EFE7'))
 
+  // Touch-drag & gyroscope offset refs (zero React re-renders per frame!)
+  const touchOffset = useRef({ x: 0, y: 0, active: false, startX: 0, startY: 0 })
+  const gyroOffset = useRef({ x: 0, y: 0 })
+
+  // Listen to finger drag directly on the WebGL canvas so visitors can orbit/peek around every room!
+  useEffect(() => {
+    const dom = gl.domElement
+    if (!dom || reduced) return undefined
+
+    const onStart = (e) => {
+      const t = e.touches?.[0]
+      if (!t) return
+      touchOffset.current.active = true
+      touchOffset.current.startX = t.clientX
+      touchOffset.current.startY = t.clientY
+    }
+
+    const onMove = (e) => {
+      if (!touchOffset.current.active) return
+      const t = e.touches?.[0]
+      if (!t) return
+      const dx = (t.clientX - touchOffset.current.startX) / Math.max(window.innerWidth, 1)
+      const dy = (t.clientY - touchOffset.current.startY) / Math.max(window.innerHeight, 1)
+      touchOffset.current.x = THREE.MathUtils.clamp(-dx * 3.8, -2.6, 2.6)
+      touchOffset.current.y = THREE.MathUtils.clamp(dy * 2.2, -1.2, 1.4)
+    }
+
+    const onEnd = () => {
+      touchOffset.current.active = false
+    }
+
+    dom.addEventListener('touchstart', onStart, { passive: true })
+    dom.addEventListener('touchmove', onMove, { passive: true })
+    dom.addEventListener('touchend', onEnd, { passive: true })
+    dom.addEventListener('touchcancel', onEnd, { passive: true })
+    return () => {
+      dom.removeEventListener('touchstart', onStart)
+      dom.removeEventListener('touchmove', onMove)
+      dom.removeEventListener('touchend', onEnd)
+      dom.removeEventListener('touchcancel', onEnd)
+    }
+  }, [gl, reduced])
+
+  // Optional gyroscope / tilt camera control on mobile devices
+  useEffect(() => {
+    if (!gyroEnabled || reduced) {
+      gyroOffset.current.x = 0
+      gyroOffset.current.y = 0
+      return undefined
+    }
+
+    const onOrient = (e) => {
+      if (e.gamma == null || e.beta == null) return
+      const gx = THREE.MathUtils.clamp(e.gamma / 28, -1.4, 1.4)
+      const gy = THREE.MathUtils.clamp((e.beta - 45) / 30, -1.0, 1.0)
+      gyroOffset.current.x = gx
+      gyroOffset.current.y = -gy
+    }
+
+    window.addEventListener('deviceorientation', onOrient, true)
+    return () => window.removeEventListener('deviceorientation', onOrient, true)
+  }, [gyroEnabled, reduced])
+
   useFrame((state, dt) => {
     const cfg = sceneMap[activeSceneId] || sceneMap.hall
     const clampedDt = Math.min(dt, 0.05)
+
+    // Smooth elastic spring-back when finger lifts off
+    if (!touchOffset.current.active) {
+      touchOffset.current.x = THREE.MathUtils.lerp(touchOffset.current.x, 0, 0.06)
+      touchOffset.current.y = THREE.MathUtils.lerp(touchOffset.current.y, 0, 0.06)
+    }
 
     if (activeSceneId === 'about' && pcFocused) {
       targetPos.current.set(-32.25, 2.6, mobile ? 3.85 : 3.05)
       targetLook.current.set(-31.65, 2.58, -2.05)
     } else if (mobile) {
-      // Center framing cleanly on portrait phone screens
       const mobileOffsets = {
         hall: { pos: [0.6, 3.1, 21.5], look: [1.0, 2.6, -6] },
         about: { pos: [-31.8, 2.9, 6.2], look: [-31.8, 2.2, -1.8] },
@@ -47,10 +115,20 @@ function CameraAndAtmosphere({ reduced, mobile }) {
     targetFog.current.set(cfg.fog)
 
     const k = reduced ? 1 : 1 - Math.pow(0.012, clampedDt)
-    if (!reduced && !mobile && !(activeSceneId === 'about' && pcFocused)) {
-      const sway = activeSceneId === 'about' ? 0.24 : 0.6
-      targetPos.current.x += state.pointer.x * sway
-      targetPos.current.y += state.pointer.y * (sway * 0.4)
+
+    if (!reduced && !(activeSceneId === 'about' && pcFocused)) {
+      if (mobile) {
+        const breath = Math.sin(state.clock.elapsedTime * 0.45) * 0.25
+        const ox = touchOffset.current.x + gyroOffset.current.x * 1.45 + breath
+        const oy = touchOffset.current.y + gyroOffset.current.y * 0.8
+        targetPos.current.x += ox
+        targetPos.current.y += oy
+        targetLook.current.x += ox * 0.35
+      } else {
+        const sway = activeSceneId === 'about' ? 0.24 : 0.6
+        targetPos.current.x += state.pointer.x * sway
+        targetPos.current.y += state.pointer.y * (sway * 0.4)
+      }
     }
 
     camera.position.lerp(targetPos.current, k)
@@ -73,6 +151,7 @@ function CameraAndAtmosphere({ reduced, mobile }) {
 export function WorldCanvas({
   lowPower,
   mobile = false,
+  gyroEnabled = false,
   activeSkillId,
   onSelectSkill,
   activeMemoryId,
@@ -86,7 +165,7 @@ export function WorldCanvas({
     <div className="world-canvas-wrap">
       <Canvas
         shadows={useShadows}
-        camera={{ position: mobile ? [0.6, 3.1, 21.5] : [-3.6, 3.0, 19.5], fov: mobile ? 56 : 46, near: 0.1, far: 130 }}
+        camera={{ position: mobile ? [0.6, 3.1, 21.5] : [0.4, 3.0, 18.8], fov: mobile ? 56 : 46, near: 0.1, far: 130 }}
         dpr={mobile || lowPower ? [1, 1] : [1, 1.35]}
         gl={{
           antialias: !lowPower && !mobile,
@@ -96,7 +175,7 @@ export function WorldCanvas({
         }}
       >
         <color attach="background" args={['#F2EFE7']} />
-        <fog attach="fog" args={['#F2EFE7', 24, 72]} />
+        <fog attach="fog" args={['#F2EFE7', 26, 74]} />
 
         <hemisphereLight args={['#ffffff', '#ded7c8', 1.25]} />
         <directionalLight
@@ -119,7 +198,7 @@ export function WorldCanvas({
         <MemoryVaultRoom activeMemoryId={activeMemoryId} onSelectMemory={onSelectMemory} />
         <ExitProtocolRoom />
 
-        <CameraAndAtmosphere reduced={reduced} mobile={mobile} />
+        <CameraAndAtmosphere reduced={reduced} mobile={mobile} gyroEnabled={gyroEnabled} />
       </Canvas>
     </div>
   )

@@ -2,7 +2,7 @@ import { scenes } from '../data/scenes'
 import { useArchive } from '../context/ArchiveContext'
 import { useSound } from '../hooks/useSound'
 
-export function Navigation() {
+export function Navigation({ mobile = false, gyroEnabled = false, onToggleGyro }) {
   const { scene, goTo, stepScene, soundOn, setSoundOn, current, hoveredObject } = useArchive()
   const play = useSound(soundOn)
 
@@ -38,14 +38,29 @@ export function Navigation() {
           ))}
         </nav>
 
-        <button
-          type="button"
-          className="exh-utility-btn"
-          onClick={() => setSoundOn(!soundOn)}
-          aria-pressed={soundOn}
-        >
-          Audio {soundOn ? 'On' : 'Off'}
-        </button>
+        <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+          {mobile && onToggleGyro ? (
+            <button
+              type="button"
+              className="exh-utility-btn"
+              style={gyroEnabled ? { color: 'var(--ultramarine)', borderBottomColor: 'var(--ultramarine)' } : undefined}
+              onClick={() => {
+                play('click')
+                onToggleGyro()
+              }}
+            >
+              Gyro {gyroEnabled ? 'On' : 'Off'}
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className="exh-utility-btn"
+            onClick={() => setSoundOn(!soundOn)}
+            aria-pressed={soundOn}
+          >
+            Audio {soundOn ? 'On' : 'Off'}
+          </button>
+        </div>
       </header>
 
       <div className="exh-footer-bar">
