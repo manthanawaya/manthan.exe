@@ -82,6 +82,22 @@ function ArchiveApp() {
   }, [booted, mobile, activeProject, stepScene])
 
   useEffect(() => {
+    if (!booted) return
+    const titles = {
+      hall: 'Manthan Awaya — Developer Portfolio | MANTHAN.EXE',
+      about: 'Personal Archive',
+      projects: 'Projects',
+      skills: 'Skills',
+      journey: 'Journey',
+      contact: 'Contact',
+    }
+    document.title =
+      scene === 'hall'
+        ? titles.hall
+        : `${titles[scene] || 'Portfolio'} — Manthan Awaya | MANTHAN.EXE`
+  }, [booted, scene])
+
+  useEffect(() => {
     if (!booted || reduced || !overlayRef.current) return
     gsap.fromTo(
       overlayRef.current,

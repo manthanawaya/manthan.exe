@@ -29,6 +29,16 @@
   box-sizing: border-box;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
 html,
 body,
 #root {
@@ -46,8 +56,10 @@ body {
 }
 
 body.mobile-mode {
+  overflow-x: hidden;
   overflow-y: auto;
   height: auto;
+  overscroll-behavior-y: contain;
 }
 
 ::selection {
@@ -142,7 +154,8 @@ body.mobile-mode .app-shell {
   inset: 0;
   z-index: 95;
   background: var(--gallery);
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -231,7 +244,7 @@ body.mobile-mode .app-shell {
 
 .boot-massive-title {
   font-family: var(--font-display);
-  font-size: clamp(3.4rem, 11.8vw, 11rem);
+  font-size: clamp(2.7rem, 13vw, 11rem);
   line-height: 0.84;
   letter-spacing: -0.04em;
   margin: 0;
@@ -1154,23 +1167,213 @@ body.has-custom-cursor * {
   cursor: none !important;
 }
 
-/* Mobile fallback exhibition canvas */
+/* Mobile exhibition experience */
 .mobile-archive-wrap {
+  position: relative;
   min-height: 100dvh;
-  padding: 96px 20px 64px;
+  padding: calc(118px + env(safe-area-inset-top)) 20px calc(104px + env(safe-area-inset-bottom));
   background: var(--gallery);
   color: var(--ink);
+  overflow-x: clip;
+}
+
+.mobile-archive-wrap .hall-editorial,
+.mobile-archive-wrap .about-editorial,
+.mobile-archive-wrap .lab-header,
+.mobile-archive-wrap .core-editorial,
+.mobile-archive-wrap .vault-editorial,
+.mobile-archive-wrap .exit-poster {
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  padding-right: 0;
+  margin: 0;
+}
+
+.mobile-archive-wrap .scene-mega {
+  font-size: clamp(2.1rem, 10vw, 3.4rem);
+}
+
+.mobile-archive-wrap .exit-mega {
+  font-size: clamp(2.4rem, 12vw, 4.2rem);
+}
+
+.mobile-archive-wrap .lab-index-strip {
+  margin-top: 24px;
+  gap: 10px 18px;
+}
+
+.mobile-archive-wrap .lab-index-btn,
+.mobile-archive-wrap .core-word-btn,
+.mobile-archive-wrap .folio-tabs button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.mobile-archive-wrap .hall-index {
+  gap: 2px;
+  margin-top: 18px;
+}
+
+.mobile-archive-wrap .hall-index button {
+  min-height: 46px;
+  width: 100%;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.mobile-archive-wrap .vault-row {
+  padding: 14px 0 14px 14px;
+}
+
+.mobile-archive-wrap .folio-content {
+  max-height: none;
+  overflow: visible;
+}
+
+.mobile-archive-wrap .monograph-backdrop {
+  z-index: 100;
+}
+
+.mobile-archive-wrap .monograph-sheet {
+  width: 100%;
+  border-left: 0;
+  padding: 20px 18px calc(32px + env(safe-area-inset-bottom));
+  -webkit-overflow-scrolling: touch;
+}
+
+.mobile-archive-wrap .flux-board {
+  height: 220px;
+}
+
+.mobile-archive-wrap .exit-cli-row input {
+  min-width: 0;
+  font-size: 16px;
+}
+
+.mobile-archive-wrap .type-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* MAN.OS desktop fits the phone screen */
+.mobile-archive-wrap .manos-screen {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  min-height: 440px;
+}
+
+.mobile-archive-wrap .manos-desktop {
+  grid-template-columns: 1fr;
+}
+
+.mobile-archive-wrap .manos-icons {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(32, 33, 38, 0.16);
+}
+
+.mobile-archive-wrap .manos-icon {
+  min-height: 40px;
+}
+
+.mobile-archive-wrap .manos-viewer {
+  border-left: 0;
+  border-top: 2px solid #202126;
+  min-height: 260px;
+  font-size: 13.5px;
+}
+
+.mobile-archive-wrap .manos-cli input {
+  font-size: 16px;
+}
+
+/* Bottom room switcher, thumb friendly */
+.mobile-room-nav {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 58;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px;
+  background: rgba(242, 239, 231, 0.95);
+  border: 1.5px solid var(--ink);
+  backdrop-filter: blur(8px);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mobile-room-nav button {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 10px 8px;
+  min-height: 44px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 46%;
+  text-align: left;
+}
+
+.mobile-room-nav button:last-child {
+  text-align: right;
+}
+
+.mobile-room-nav button:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+
+.mobile-room-nav .mobile-room-count {
+  color: var(--ink-mute);
+  white-space: nowrap;
 }
 
 @media (max-width: 860px) {
   .exh-header {
     flex-wrap: wrap;
-    gap: 10px;
-    padding: 14px 18px;
+    gap: 6px 10px;
+    padding: calc(12px + env(safe-area-inset-top)) 18px 10px;
+    background: linear-gradient(180deg, rgba(242, 239, 231, 0.97) 72%, rgba(242, 239, 231, 0));
+  }
+  .exh-brand {
+    min-height: 40px;
+  }
+  .exh-utility-btn {
+    min-height: 40px;
+    padding: 8px 2px;
   }
   .exh-nav {
     order: 3;
     width: 100%;
+    gap: 18px;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .exh-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .exh-nav button {
+    min-height: 40px;
+    padding: 8px 2px;
+    font-size: 0.72rem;
   }
   .exh-footer-bar {
     display: none;
@@ -1196,6 +1399,46 @@ body.has-custom-cursor * {
   }
   .boot-center-stage {
     max-width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .boot-canvas {
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  }
+  .boot-top-meta {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    font-size: 0.62rem;
+  }
+  .boot-massive-title {
+    font-size: clamp(2.6rem, 16vw, 5rem);
+  }
+  .boot-manifesto {
+    font-size: 0.95rem;
+    margin-top: 14px;
+  }
+  .boot-bottom-row {
+    gap: 14px;
+  }
+  .boot-enter-trigger {
+    width: 100%;
+    justify-content: space-between;
+    min-height: 48px;
+  }
+  .mobile-archive-wrap {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+@media (hover: none) {
+  .boot-shape {
+    transition: none;
+  }
+  .flux-target {
+    width: 46px;
+    height: 46px;
   }
 }
 
